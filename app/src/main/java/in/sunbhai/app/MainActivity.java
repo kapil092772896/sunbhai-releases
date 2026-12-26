@@ -335,6 +335,9 @@ public class MainActivity extends AppCompatActivity {
             scheduleTimeout();
             webView.loadUrl(startUrl);
         }
+
+        // Check GitHub Releases in background for newer app version (1-tap in-app Update popup)
+        AppUpdater.checkForUpdate(this);
     }
 
     private void showSplash(String message) {
@@ -410,6 +413,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         cancelTimeout();
+        AppUpdater.unregisterReceiver(this);
         super.onDestroy();
     }
 
