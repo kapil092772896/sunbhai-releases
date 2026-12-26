@@ -40,14 +40,14 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk sunbhai.apk
           ls -lh sunbhai.apk
 
-      - name: Publish Release v1.0.4 with sunbhai.apk
+      - name: Publish Release v1.0.5 with sunbhai.apk
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.4' }}
-          name: SunBhai Android App (${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.4' }})
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.5' }}
+          name: SunBhai Android App (${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.5' }})
           body: |
             Official ad-free Android APK for **SunBhai.in — Zindagi Dikhti Hai**.
-            v1.0.4: Ultra-fast R8 minified & resource-shrunk APK (faster download, Play Protect scan & install) + crisp adaptive launcher icon + Let's Encrypt YR2 SSL fix + decorated sunrise first screen + in-app auto-updater!
+            v1.0.5: Unified **0% → 100% circular logo progress ring** (matching website!) + smooth WebView vertical scrolling fix (`setOnChildScrollUpCallback`) + R8 fast shrunk APK (~0.85 MB) + adaptive icon + SSL fix!
             Direct download: `sunbhai.apk`
           files: sunbhai.apk
           make_latest: true

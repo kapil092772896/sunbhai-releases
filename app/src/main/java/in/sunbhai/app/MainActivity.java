@@ -48,7 +48,12 @@ public class MainActivity extends AppCompatActivity {
     private SwipeRefreshLayout swipeRefresh;
     private ProgressBar progressBar;
     private FrameLayout splashView;
+    private CircularLogoProgressView splashRing;
+    private TextView splashPct;
     private TextView splashStatus;
+    private FrameLayout navRingOverlay;
+    private CircularLogoProgressView navRing;
+    private TextView navPct;
     private FrameLayout offlineView;
     private TextView errorTitle;
     private TextView errorDesc;
@@ -57,6 +62,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean hadMainError = false;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Runnable timeoutRunnable;
+    private Runnable navDelayRunnable;
 
     private ValueCallback<Uri[]> filePathCallback;
     private PermissionRequest pendingWebPermission;
@@ -103,7 +109,12 @@ public class MainActivity extends AppCompatActivity {
         swipeRefresh = findViewById(R.id.swipeRefresh);
         progressBar = findViewById(R.id.progressBar);
         splashView = findViewById(R.id.splashView);
+        splashRing = findViewById(R.id.splashRing);
+        splashPct = findViewById(R.id.splashPct);
         splashStatus = findViewById(R.id.splashStatus);
+        navRingOverlay = findViewById(R.id.navRingOverlay);
+        navRing = findViewById(R.id.navRing);
+        navPct = findViewById(R.id.navPct);
         offlineView = findViewById(R.id.offlineView);
         LinearLayout splashContent = findViewById(R.id.splashContent);
         if (splashContent != null) {
@@ -112,6 +123,7 @@ public class MainActivity extends AppCompatActivity {
             splashContent.setScaleY(0.94f);
             splashContent.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(420).start();
         }
+        updateRingProgress(5);
         errorTitle = findViewById(R.id.errorTitle);
         errorDesc = findViewById(R.id.errorDesc);
         Button retryBtn = findViewById(R.id.retryBtn);
@@ -119,6 +131,8 @@ public class MainActivity extends AppCompatActivity {
 
         webView.setBackgroundColor(0xFFF7F9FC);
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        webView.setVerticalScrollBarEnabled(true);
+        webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
 
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
@@ -148,6 +162,8 @@ public class MainActivity extends AppCompatActivity {
         settings.setUserAgentString(cleanUa);
 
         swipeRefresh.setColorSchemeColors(0xFFFF6A0D, 0xFF0C406B);
+        // CRITICAL: Never hijack vertical scrolling — allow pull-to-refresh ONLY at exact top (scrollY == 0)!
+        swipeRefresh.setOnChildScrollUpCallback((parent, child) -> webView.getScrollY() > 0);
         swipeRefresh.setOnRefreshListener(() -> {
             hadMainError = false;
             offlineView.setVisibility(View.GONE);
@@ -195,6 +211,9 @@ public class MainActivity extends AppCompatActivity {
                 hadMainError = false;
                 if (firstRealPageShown) {
                     progressBar.setVisibility(View.VISIBLE);
+                    scheduleNavRing();
+                } else {
+                    updateRingProgress(15);
                 }
                 offlineView.setVisibility(View.GONE);
                 webView.setVisibility(View.VISIBLE);
@@ -272,8 +291,10 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onProgressChanged(WebView view, int newProgress) {
                 progressBar.setProgress(newProgress);
+                updateRingProgress(newProgress);
                 if (newProgress >= 100) {
                     progressBar.setVisibility(View.GONE);
+                    hideNavRing();
                 }
             }
 
@@ -349,8 +370,44 @@ public class MainActivity extends AppCompatActivity {
         AppUpdater.checkForUpdate(this);
     }
 
+    private void updateRingProgress(int pct) {
+        int clamped = Math.max(0, Math.min(100, pct));
+        if (!firstRealPageShown) {
+            if (splashRing != null) splashRing.setProgress(clamped);
+            if (splashPct != null) splashPct.setText(clamped + "%");
+        } else {
+            if (navRing != null) navRing.setProgress(clamped);
+            if (navPct != null) navPct.setText(clamped + "%");
+        }
+    }
+
+    private void scheduleNavRing() {
+        cancelNavRing();
+        navDelayRunnable = () -> {
+            if (firstRealPageShown && !hadMainError && navRingOverlay != null) {
+                navRingOverlay.setVisibility(View.VISIBLE);
+            }
+        };
+        handler.postDelayed(navDelayRunnable, 350L);
+    }
+
+    private void cancelNavRing() {
+        if (navDelayRunnable != null) {
+            handler.removeCallbacks(navDelayRunnable);
+            navDelayRunnable = null;
+        }
+    }
+
+    private void hideNavRing() {
+        cancelNavRing();
+        if (navRingOverlay != null) {
+            navRingOverlay.setVisibility(View.GONE);
+        }
+    }
+
     private void showSplash(String message) {
         if (splashStatus != null) splashStatus.setText(message);
+        updateRingProgress(10);
         splashView.animate().cancel();
         splashView.setAlpha(1f);
         splashView.setVisibility(View.VISIBLE);
@@ -358,6 +415,8 @@ public class MainActivity extends AppCompatActivity {
 
     private void revealWebView() {
         cancelTimeout();
+        updateRingProgress(100);
+        hideNavRing();
         firstRealPageShown = true;
         progressBar.setVisibility(View.GONE);
         offlineView.setVisibility(View.GONE);
@@ -369,6 +428,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void showError(String title, String desc) {
         cancelTimeout();
+        hideNavRing();
         hadMainError = true;
         progressBar.setVisibility(View.GONE);
         swipeRefresh.setRefreshing(false);
@@ -422,6 +482,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         cancelTimeout();
+        cancelNavRing();
         AppUpdater.unregisterReceiver(this);
         super.onDestroy();
     }
