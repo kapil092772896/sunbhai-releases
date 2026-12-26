@@ -40,13 +40,14 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk sunbhai.apk
           ls -lh sunbhai.apk
 
-      - name: Publish Release v1.0.0 with sunbhai.apk
+      - name: Publish Release v1.0.1 with sunbhai.apk
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
-          name: SunBhai Android App (${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }})
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.1' }}
+          name: SunBhai Android App (${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.1' }})
           body: |
             Official ad-free Android APK for **SunBhai.in — Zindagi Dikhti Hai**.
+            v1.0.1: Smooth branded splash screen (zero blank white screen during InfinityFree check), clean Chrome User-Agent, hardware acceleration, SSL/timeout fallback with Retry & Open in Chrome.
             Direct download: `sunbhai.apk`
           files: sunbhai.apk
           make_latest: true
