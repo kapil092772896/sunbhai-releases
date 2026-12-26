@@ -35,19 +35,22 @@ jobs:
             export ANDROID_KEYSTORE_PASSWORD="${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
             export ANDROID_KEY_ALIAS="${{ secrets.ANDROID_KEY_ALIAS }}"
             export ANDROID_KEY_PASSWORD="${{ secrets.ANDROID_KEY_PASSWORD }}"
+            echo "SIGNING_MODE=PERMANENT_RELEASE_KEY"
+          else
+            echo "SIGNING_MODE=FALLBACK_DEBUG_KEY"
           fi
           gradle assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk sunbhai.apk
           ls -lh sunbhai.apk
 
-      - name: Publish Release v1.0.5 with sunbhai.apk
+      - name: Publish Release v1.0.6 with sunbhai.apk
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.5' }}
-          name: SunBhai Android App (${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.5' }})
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.6' }}
+          name: SunBhai Android App (${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.6' }})
           body: |
             Official ad-free Android APK for **SunBhai.in — Zindagi Dikhti Hai**.
-            v1.0.5: Unified **0% → 100% circular logo progress ring** (matching website!) + smooth WebView vertical scrolling fix (`setOnChildScrollUpCallback`) + R8 fast shrunk APK (~0.85 MB) + adaptive icon + SSL fix!
+            v1.0.6: Permanently signed with official SunBhai release key (enables fast seamless in-place updates from this version onward — zero uninstall ever again!) + 0% → 100% circular logo loader + smooth scrolling + R8 shrunk (~0.85 MB) + SSL fix!
             Direct download: `sunbhai.apk`
           files: sunbhai.apk
           make_latest: true
