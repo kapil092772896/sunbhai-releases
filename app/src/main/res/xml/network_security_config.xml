@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <!-- InfinityFree serves leaf cert without Let's Encrypt YR2 intermediate (ISRG Root YR).
+         Bundling the official YR2 CA keeps 100% strict TLS verification strictly for sunbhai.in. -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">sunbhai.in</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/letsencrypt_yr2" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

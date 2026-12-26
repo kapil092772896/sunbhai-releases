@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7F9FC"
+    android:background="@drawable/bg_splash_premium"
     android:fitsSystemWindows="true">
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -30,117 +30,256 @@
         android:progressBackgroundTint="#E8EDF3"
         android:visibility="gone" />
 
-    <!-- Smooth Branded Splash Overlay (hides InfinityFree aes.js blank redirect completely!) -->
-    <LinearLayout
+    <!-- PREMIUM DECORATED FIRST SCREEN / SPLASH OVERLAY -->
+    <FrameLayout
         android:id="@+id/splashView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#F0F7FD"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="28dp"
+        android:background="@drawable/bg_splash_premium"
         android:clickable="true"
         android:focusable="true">
 
-        <ImageView
-            android:layout_width="96dp"
-            android:layout_height="96dp"
-            android:contentDescription="SunBhai Logo"
-            android:src="@drawable/splash_logo" />
+        <!-- Decorative soft top-right sunrise glow orb -->
+        <View
+            android:layout_width="220dp"
+            android:layout_height="220dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="-60dp"
+            android:layout_marginEnd="-60dp"
+            android:alpha="0.45"
+            android:background="@drawable/bg_logo_halo" />
 
+        <!-- Decorative soft bottom-left sunrise glow orb -->
+        <View
+            android:layout_width="200dp"
+            android:layout_height="200dp"
+            android:layout_gravity="bottom|start"
+            android:layout_marginBottom="-50dp"
+            android:layout_marginStart="-50dp"
+            android:alpha="0.35"
+            android:background="@drawable/bg_logo_halo" />
+
+        <LinearLayout
+            android:id="@+id/splashContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="28dp">
+
+            <!-- Glowing Logo Halo + Elevated White Circle Badge -->
+            <FrameLayout
+                android:layout_width="156dp"
+                android:layout_height="156dp"
+                android:layout_gravity="center_horizontal">
+
+                <View
+                    android:layout_width="156dp"
+                    android:layout_height="156dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_logo_halo" />
+
+                <FrameLayout
+                    android:layout_width="112dp"
+                    android:layout_height="112dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_logo_card"
+                    android:elevation="8dp">
+
+                    <ImageView
+                        android:layout_width="86dp"
+                        android:layout_height="86dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="SunBhai Logo"
+                        android:src="@drawable/splash_logo" />
+                </FrameLayout>
+            </FrameLayout>
+
+            <!-- Brand Name + Tagline -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:letterSpacing="-0.02"
+                android:text="SunBhai.in"
+                android:textColor="#0C406B"
+                android:textSize="32sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:letterSpacing="0.02"
+                android:text="Zindagi Dikhti Hai"
+                android:textColor="#FF6A0D"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:lineSpacingExtra="3dp"
+                android:text="Every Life Has a Story\nApni baat kahiye, apni duniya dikhaiye"
+                android:textColor="#486277"
+                android:textSize="13.5sp" />
+
+            <!-- 3 Feature Pills -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_pill_chip"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp"
+                    android:text="Community"
+                    android:textColor="#0C406B"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_pill_chip"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp"
+                    android:text="Listening"
+                    android:textColor="#FF6A0D"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_chip"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp"
+                    android:text="Kavya AI"
+                    android:textColor="#1666A1"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Loading Spinner + Status -->
+            <ProgressBar
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginTop="30dp"
+                android:indeterminate="true"
+                android:indeterminateTint="#FF6A0D" />
+
+            <TextView
+                android:id="@+id/splashStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:text="Opening SunBhai…"
+                android:textColor="#5B7387"
+                android:textSize="12.5sp" />
+        </LinearLayout>
+
+        <!-- Footer Brand Seal -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="SunBhai.in"
-            android:textColor="#0C406B"
-            android:textSize="28sp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="26dp"
+            android:letterSpacing="0.06"
+            android:text="SAFE  •  PRIVATE  •  MADE FOR INDIA"
+            android:textColor="#6B8398"
+            android:textSize="10.5sp"
             android:textStyle="bold" />
+    </FrameLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Zindagi Dikhti Hai"
-            android:textColor="#FF6A0D"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <ProgressBar
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginTop="24dp"
-            android:indeterminate="true"
-            android:indeterminateTint="#FF6A0D" />
-
-        <TextView
-            android:id="@+id/splashStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center"
-            android:text="Loading your community…"
-            android:textColor="#486277"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-    <!-- Branded Error / Offline Fallback Screen (never a blank white screen!) -->
-    <LinearLayout
+    <!-- DECORATED ERROR / OFFLINE FALLBACK CARD (never plain white!) -->
+    <FrameLayout
         android:id="@+id/offlineView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#F7F9FC"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="28dp"
+        android:background="@drawable/bg_splash_premium"
+        android:padding="24dp"
         android:visibility="gone">
 
-        <ImageView
-            android:layout_width="76dp"
-            android:layout_height="76dp"
-            android:contentDescription="SunBhai Logo"
-            android:src="@drawable/splash_logo" />
-
-        <TextView
-            android:id="@+id/errorTitle"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="Could not load SunBhai"
-            android:textColor="#0C406B"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:layout_gravity="center"
+            android:background="@drawable/bg_error_card"
+            android:elevation="6dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="26dp">
 
-        <TextView
-            android:id="@+id/errorDesc"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:text="Please check your internet connection and tap Retry."
-            android:textColor="#486277"
-            android:textSize="14sp" />
+            <FrameLayout
+                android:layout_width="84dp"
+                android:layout_height="84dp"
+                android:background="@drawable/bg_logo_card">
 
-        <Button
-            android:id="@+id/retryBtn"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:backgroundTint="#FF6A0D"
-            android:paddingHorizontal="28dp"
-            android:paddingVertical="12dp"
-            android:text="Retry"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold" />
+                <ImageView
+                    android:layout_width="62dp"
+                    android:layout_height="62dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="SunBhai Logo"
+                    android:src="@drawable/splash_logo" />
+            </FrameLayout>
 
-        <Button
-            android:id="@+id/openChromeBtn"
-            style="?android:attr/borderlessButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Open in Chrome"
-            android:textColor="#1666A1"
-            android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+                android:id="@+id/errorTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center"
+                android:text="Could not load SunBhai"
+                android:textColor="#0C406B"
+                android:textSize="21sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/errorDesc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:lineSpacingExtra="2dp"
+                android:text="Please check your internet connection and tap Retry."
+                android:textColor="#486277"
+                android:textSize="13.5sp" />
+
+            <Button
+                android:id="@+id/retryBtn"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_btn_orange"
+                android:text="Retry"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/openChromeBtn"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Open in Chrome"
+                android:textAllCaps="false"
+                android:textColor="#1666A1"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </FrameLayout>
 </FrameLayout>

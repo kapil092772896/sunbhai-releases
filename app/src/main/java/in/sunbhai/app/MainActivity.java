@@ -13,6 +13,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.webkit.CookieManager;
 import android.webkit.PermissionRequest;
 import android.webkit.RenderProcessGoneDetail;
@@ -46,9 +47,9 @@ public class MainActivity extends AppCompatActivity {
     private WebView webView;
     private SwipeRefreshLayout swipeRefresh;
     private ProgressBar progressBar;
-    private LinearLayout splashView;
+    private FrameLayout splashView;
     private TextView splashStatus;
-    private LinearLayout offlineView;
+    private FrameLayout offlineView;
     private TextView errorTitle;
     private TextView errorDesc;
 
@@ -104,6 +105,13 @@ public class MainActivity extends AppCompatActivity {
         splashView = findViewById(R.id.splashView);
         splashStatus = findViewById(R.id.splashStatus);
         offlineView = findViewById(R.id.offlineView);
+        LinearLayout splashContent = findViewById(R.id.splashContent);
+        if (splashContent != null) {
+            splashContent.setAlpha(0f);
+            splashContent.setScaleX(0.94f);
+            splashContent.setScaleY(0.94f);
+            splashContent.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(420).start();
+        }
         errorTitle = findViewById(R.id.errorTitle);
         errorDesc = findViewById(R.id.errorDesc);
         Button retryBtn = findViewById(R.id.retryBtn);
@@ -248,8 +256,9 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onReceivedSslError(WebView view, SslErrorHandler sslHandler, SslError error) {
                 sslHandler.cancel();
+                int code = error != null ? error.getPrimaryError() : -1;
                 showError("Secure connection error",
-                        "Could not verify SSL certificate on this network. Tap Retry or Open in Chrome.");
+                        "Could not verify SSL certificate on this network (code " + code + "). Tap Retry or Open in Chrome.");
             }
 
             @Override

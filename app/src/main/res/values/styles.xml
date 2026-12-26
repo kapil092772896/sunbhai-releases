@@ -4,7 +4,8 @@
         <item name="colorPrimary">#0C406B</item>
         <item name="colorPrimaryDark">#0C406B</item>
         <item name="colorAccent">#FF6A0D</item>
-        <item name="android:windowBackground">#F7F9FC</item>
+        <item name="android:windowBackground">@drawable/bg_splash_premium</item>
         <item name="android:statusBarColor">#0C406B</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
     </style>
 </resources>

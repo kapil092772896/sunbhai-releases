@@ -40,14 +40,14 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk sunbhai.apk
           ls -lh sunbhai.apk
 
-      - name: Publish Release v1.0.2 with sunbhai.apk
+      - name: Publish Release v1.0.3 with sunbhai.apk
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.2' }}
-          name: SunBhai Android App (${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.2' }})
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.3' }}
+          name: SunBhai Android App (${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.3' }})
           body: |
             Official ad-free Android APK for **SunBhai.in — Zindagi Dikhti Hai**.
-            v1.0.2: Automatic **In-App Update Checker** — pops up an **Update Now** dialog on app open whenever a newer release is published, downloads & installs in-place cleanly without manual re-installs!
+            v1.0.3: Fixed Android SSL certificate error (bundled official Let's Encrypt YR2 intermediate CA strictly for sunbhai.in via Network Security Config) + decorated premium sunrise first screen with glowing SunBhai logo & feature pills + in-app auto-updater!
             Direct download: `sunbhai.apk`
           files: sunbhai.apk
           make_latest: true
