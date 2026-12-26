@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SunBhai" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#0C406B</item>
+        <item name="colorPrimaryDark">#0C406B</item>
+        <item name="colorAccent">#FF6A0D</item>
+        <item name="android:windowBackground">#F7F9FC</item>
+        <item name="android:statusBarColor">#0C406B</item>
+    </style>
+</resources>

@@ -1,0 +1,52 @@
+name: Build & Release SunBhai APK
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build SunBhai APK
+        run: |
+          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/sunbhai.jks"
+            export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/sunbhai.jks"
+            export ANDROID_KEYSTORE_PASSWORD="${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
+            export ANDROID_KEY_ALIAS="${{ secrets.ANDROID_KEY_ALIAS }}"
+            export ANDROID_KEY_PASSWORD="${{ secrets.ANDROID_KEY_PASSWORD }}"
+          fi
+          gradle assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk sunbhai.apk
+          ls -lh sunbhai.apk
+
+      - name: Publish Release v1.0.0 with sunbhai.apk
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
+          name: SunBhai Android App (${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }})
+          body: |
+            Official ad-free Android APK for **SunBhai.in — Zindagi Dikhti Hai**.
+            Direct download: `sunbhai.apk`
+          files: sunbhai.apk
+          make_latest: true
