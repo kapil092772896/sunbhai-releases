@@ -1,0 +1,6 @@
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-keep class in.sunbhai.app.** { *; }
+-keep class androidx.core.content.FileProvider { *; }
+-keep class org.json.** { *; }
+-dontwarn kotlin.**
+-dontwarn org.jetbrains.**
