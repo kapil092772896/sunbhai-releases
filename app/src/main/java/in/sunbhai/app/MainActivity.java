@@ -4,6 +4,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.net.Uri;
@@ -30,6 +31,10 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+
+import org.json.JSONObject;
+
+import java.util.UUID;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -241,6 +246,7 @@ public class MainActivity extends AppCompatActivity {
                             String state = value != null ? value.replace("\"", "") : "ready";
                             if ("ready".equals(state)) {
                                 revealWebView();
+                                injectNativeTelemetry(view);
                             } else if ("challenge".equals(state)) {
                                 if (splashStatus != null) {
                                     splashStatus.setText("Securing connection…");
@@ -368,6 +374,32 @@ public class MainActivity extends AppCompatActivity {
 
         // Check GitHub Releases in background for newer app version (1-tap in-app Update popup)
         AppUpdater.checkForUpdate(this);
+    }
+
+    private String getOrCreateDeviceId() {
+        SharedPreferences prefs = getSharedPreferences("sunbhai_prefs", MODE_PRIVATE);
+        String id = prefs.getString("device_id", null);
+        if (id == null || id.length() < 8) {
+            id = "and_" + UUID.randomUUID().toString().replace("-", "");
+            prefs.edit().putString("device_id", id).apply();
+        }
+        return id;
+    }
+
+    private void injectNativeTelemetry(WebView view) {
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("platform", "android_apk");
+            obj.put("version", "1.0.7");
+            obj.put("brand", Build.MANUFACTURER != null ? Build.MANUFACTURER : "");
+            obj.put("model", Build.MODEL != null ? Build.MODEL : "");
+            obj.put("os", "Android " + (Build.VERSION.RELEASE != null ? Build.VERSION.RELEASE : ""));
+            obj.put("deviceId", getOrCreateDeviceId());
+            String js = "(function(){try{window.SB_NATIVE_APP=" + obj.toString()
+                    + ";if(typeof window.__sbSendAppTelemetry==='function'){window.__sbSendAppTelemetry(window.SB_NATIVE_APP);}}catch(e){}})();";
+            view.evaluateJavascript(js, null);
+        } catch (Exception ignored) {
+        }
     }
 
     private void updateRingProgress(int pct) {

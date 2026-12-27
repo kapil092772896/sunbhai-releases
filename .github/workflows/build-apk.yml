@@ -43,14 +43,14 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk sunbhai.apk
           ls -lh sunbhai.apk
 
-      - name: Publish Release v1.0.6 with sunbhai.apk
+      - name: Publish Release v1.0.7 with sunbhai.apk
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.6' }}
-          name: SunBhai Android App (${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.6' }})
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.7' }}
+          name: SunBhai Android App (${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.7' }})
           body: |
             Official ad-free Android APK for **SunBhai.in — Zindagi Dikhti Hai**.
-            v1.0.6: Permanently signed with official SunBhai release key (enables fast seamless in-place updates from this version onward — zero uninstall ever again!) + 0% → 100% circular logo loader + smooth scrolling + R8 shrunk (~0.85 MB) + SSL fix!
+            v1.0.7: Adds privacy-safe native device telemetry bridge (brand, model, Android OS, app version & persistent install ID) for Admin App Installs & Devices Analytics! Permanently signed for seamless 1-tap in-place updates from v1.0.6.
             Direct download: `sunbhai.apk`
           files: sunbhai.apk
           make_latest: true
