@@ -163,7 +163,8 @@ public class MainActivity extends AppCompatActivity {
         String defaultUa = settings.getUserAgentString();
         String cleanUa = defaultUa
                 .replace("; wv", "")
-                .replaceAll("Version/\\d+\\.\\d+\\s*", "");
+                .replaceAll("Version/\\d+\\.\\d+\\s*", "")
+                + " SunBhaiApp/1.0.8";
         settings.setUserAgentString(cleanUa);
 
         swipeRefresh.setColorSchemeColors(0xFFFF6A0D, 0xFF0C406B);
@@ -196,13 +197,32 @@ public class MainActivity extends AppCompatActivity {
                 String host = uri.getHost() != null ? uri.getHost().toLowerCase() : "";
 
                 if ("tel".equals(scheme) || "mailto".equals(scheme) || "sms".equals(scheme)
-                        || "whatsapp".equals(scheme) || "intent".equals(scheme)) {
+                        || "whatsapp".equals(scheme) || "intent".equals(scheme)
+                        || "upi".equals(scheme) || "tez".equals(scheme)
+                        || "phonepe".equals(scheme) || "paytmmp".equals(scheme)) {
                     openExternal(uri);
+                    return true;
+                }
+
+                if ("sunbhai".equals(scheme) && "auth".equals(host)) {
+                    String tok = uri.getQueryParameter("t");
+                    if (tok != null && tok.matches("^[a-fA-F0-9]{64}$")) {
+                        view.loadUrl("https://" + APP_HOST + "/social-auth?app_token=" + tok.toLowerCase());
+                    }
                     return true;
                 }
 
                 if ("http".equals(scheme) || "https".equals(scheme)) {
                     if (host.equals(APP_HOST) || host.equals("www." + APP_HOST)) {
+                        String path = uri.getPath() != null ? uri.getPath().toLowerCase() : "";
+                        String provider = uri.getQueryParameter("provider");
+                        String appToken = uri.getQueryParameter("app_token");
+                        // Start Google/Facebook/LinkedIn OAuth in system browser so state stays valid & hand back via sunbhai://auth
+                        if (path.endsWith("/social-auth") && provider != null && !provider.isEmpty() && (appToken == null || appToken.isEmpty())) {
+                            Uri oauthLaunch = Uri.parse("https://" + APP_HOST + "/social-auth?provider=" + Uri.encode(provider) + "&app=1");
+                            openExternal(oauthLaunch);
+                            return true;
+                        }
                         return false;
                     }
                     openExternal(uri);
@@ -354,13 +374,9 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        String startUrl = HOME_URL;
-        Intent intent = getIntent();
-        if (intent != null && intent.getData() != null) {
-            Uri data = intent.getData();
-            if ("https".equalsIgnoreCase(data.getScheme()) && APP_HOST.equalsIgnoreCase(data.getHost())) {
-                startUrl = data.toString();
-            }
+        String startUrl = resolveDeepLink(getIntent());
+        if (startUrl == null) {
+            startUrl = HOME_URL;
         }
 
         if (savedInstanceState != null) {
@@ -390,7 +406,7 @@ public class MainActivity extends AppCompatActivity {
         try {
             JSONObject obj = new JSONObject();
             obj.put("platform", "android_apk");
-            obj.put("version", "1.0.7");
+            obj.put("version", "1.0.8");
             obj.put("brand", Build.MANUFACTURER != null ? Build.MANUFACTURER : "");
             obj.put("model", Build.MODEL != null ? Build.MODEL : "");
             obj.put("os", "Android " + (Build.VERSION.RELEASE != null ? Build.VERSION.RELEASE : ""));
@@ -525,14 +541,31 @@ public class MainActivity extends AppCompatActivity {
         webView.saveState(outState);
     }
 
+    private String resolveDeepLink(Intent intent) {
+        if (intent == null || intent.getData() == null) return null;
+        Uri data = intent.getData();
+        String scheme = data.getScheme() != null ? data.getScheme().toLowerCase() : "";
+        String host = data.getHost() != null ? data.getHost().toLowerCase() : "";
+        if ("sunbhai".equals(scheme) && "auth".equals(host)) {
+            String tok = data.getQueryParameter("t");
+            if (tok != null && tok.matches("^[a-fA-F0-9]{64}$")) {
+                return "https://" + APP_HOST + "/social-auth?app_token=" + tok.toLowerCase();
+            }
+            return null;
+        }
+        if ("https".equals(scheme) && APP_HOST.equals(host)) {
+            return data.toString();
+        }
+        return null;
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (intent != null && intent.getData() != null) {
-            Uri data = intent.getData();
-            if ("https".equalsIgnoreCase(data.getScheme()) && APP_HOST.equalsIgnoreCase(data.getHost())) {
-                webView.loadUrl(data.toString());
-            }
+        setIntent(intent);
+        String target = resolveDeepLink(intent);
+        if (target != null && webView != null) {
+            webView.loadUrl(target);
         }
     }
 }
