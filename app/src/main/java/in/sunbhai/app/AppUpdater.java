@@ -39,14 +39,28 @@ public final class AppUpdater {
     private static final String LATEST_RELEASE_API =
             "https://api.github.com/repos/kapil092772896/sunbhai-releases/releases/latest";
     private static final String UPDATE_FILE_NAME = "sunbhai-update.apk";
+    private static final long CHECK_COOLDOWN_MS = 120_000L; // 2 min throttle for resume & scroll checks
 
     private static BroadcastReceiver activeReceiver;
+    private static volatile boolean checkingInProgress = false;
+    private static volatile long lastCheckMs = 0L;
+    private static volatile boolean dialogShowing = false;
+    private static volatile String dismissedVersion = "";
 
     private AppUpdater() {}
 
     public static void checkForUpdate(Activity activity) {
+        checkForUpdate(activity, false);
+    }
+
+    public static void checkForUpdate(Activity activity, boolean force) {
         final String currentVersion = getInstalledVersionName(activity);
         if (currentVersion == null || currentVersion.isEmpty()) return;
+        long now = System.currentTimeMillis();
+        if (checkingInProgress || dialogShowing) return;
+        if (!force && (now - lastCheckMs) < CHECK_COOLDOWN_MS) return;
+        checkingInProgress = true;
+        lastCheckMs = now;
 
         new Thread(() -> {
             HttpURLConnection conn = null;
@@ -75,6 +89,9 @@ public final class AppUpdater {
                 if (!isNewerVersion(remoteVersion, normalizeVersion(currentVersion))) {
                     return;
                 }
+                if (!force && remoteVersion.equals(dismissedVersion)) {
+                    return;
+                }
 
                 String apkUrl = "";
                 JSONArray assets = json.optJSONArray("assets");
@@ -101,12 +118,13 @@ public final class AppUpdater {
                         : body;
 
                 new Handler(Looper.getMainLooper()).post(() -> {
-                    if (activity.isFinishing() || activity.isDestroyed()) return;
+                    if (activity.isFinishing() || activity.isDestroyed() || dialogShowing) return;
                     showUpdateDialog(activity, currentVersion, remoteVersion, finalNotes, finalApkUrl);
                 });
             } catch (Exception ignored) {
                 // Silent fail if offline or rate-limited — never disturb user experience
             } finally {
+                checkingInProgress = false;
                 if (conn != null) conn.disconnect();
             }
         }).start();
@@ -114,13 +132,15 @@ public final class AppUpdater {
 
     private static void showUpdateDialog(Activity activity, String currentVersion,
                                          String newVersion, String notes, String apkUrl) {
+        dialogShowing = true;
         new AlertDialog.Builder(activity)
                 .setTitle("New Update Available (v" + newVersion + ")")
                 .setMessage("Installed: v" + currentVersion + "\n\n" + notes +
                         "\n\nTap Update Now to install smoothly without losing your login.")
                 .setCancelable(true)
-                .setNegativeButton("Later", null)
+                .setNegativeButton("Later", (d, w) -> dismissedVersion = newVersion)
                 .setPositiveButton("Update Now", (d, w) -> startDownloadAndInstall(activity, apkUrl, newVersion))
+                .setOnDismissListener(d -> dialogShowing = false)
                 .show();
     }
 

@@ -166,7 +166,7 @@ public class MainActivity extends AppCompatActivity {
         String cleanUa = defaultUa
                 .replace("; wv", "")
                 .replaceAll("Version/\\d+\\.\\d+\\s*", "")
-                + " SunBhaiApp/1.0.9";
+                + " SunBhaiApp/1.0.10";
         settings.setUserAgentString(cleanUa);
 
         swipeRefresh.setColorSchemeColors(0xFFFF6A0D, 0xFF0C406B);
@@ -360,8 +360,12 @@ public class MainActivity extends AppCompatActivity {
         });
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            webView.setOnScrollChangeListener((v, scrollX, scrollY, oldScrollX, oldScrollY) ->
-                    swipeRefresh.setEnabled(scrollY == 0));
+            webView.setOnScrollChangeListener((v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
+                swipeRefresh.setEnabled(scrollY == 0);
+                if (scrollY > 180) {
+                    AppUpdater.checkForUpdate(this);
+                }
+            });
         }
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -391,7 +395,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         // Check GitHub Releases in background for newer app version (1-tap in-app Update popup)
-        AppUpdater.checkForUpdate(this);
+        AppUpdater.checkForUpdate(this, true);
     }
 
     private String getOrCreateDeviceId() {
@@ -408,7 +412,7 @@ public class MainActivity extends AppCompatActivity {
         try {
             JSONObject obj = new JSONObject();
             obj.put("platform", "android_apk");
-            obj.put("version", "1.0.9");
+            obj.put("version", "1.0.10");
             obj.put("brand", Build.MANUFACTURER != null ? Build.MANUFACTURER : "");
             obj.put("model", Build.MODEL != null ? Build.MODEL : "");
             obj.put("os", "Android " + (Build.VERSION.RELEASE != null ? Build.VERSION.RELEASE : ""));
@@ -539,6 +543,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (webView != null) webView.onResume();
+        // Re-check for app updates when returning to an already-open app (2-min throttled)
+        AppUpdater.checkForUpdate(this);
     }
 
     @Override
