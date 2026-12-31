@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: sunbhai-apk-release
+  cancel-in-progress: false
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -43,14 +47,16 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk sunbhai.apk
           ls -lh sunbhai.apk
 
-      - name: Publish Release v1.0.7 with sunbhai.apk
+      - name: Publish Release with sunbhai.apk
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.7' }}
-          name: SunBhai Android App (${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.7' }})
+          tag_name: ${{ github.ref_name }}
+          name: SunBhai Android App (${{ github.ref_name }})
           body: |
             Official ad-free Android APK for **SunBhai.in — Zindagi Dikhti Hai**.
-            v1.0.7: Adds privacy-safe native device telemetry bridge (brand, model, Android OS, app version & persistent install ID) for Admin App Installs & Devices Analytics! Permanently signed for seamless 1-tap in-place updates from v1.0.6.
+            Release **${{ github.ref_name }}** — Permanently signed for seamless 1-tap in-place updates without losing login.
             Direct download: `sunbhai.apk`
           files: sunbhai.apk
+          generate_release_notes: true
           make_latest: true
