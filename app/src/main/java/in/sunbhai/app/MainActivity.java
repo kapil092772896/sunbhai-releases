@@ -40,6 +40,8 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.browser.customtabs.CustomTabColorSchemeParams;
+import androidx.browser.customtabs.CustomTabsIntent;
 import androidx.core.content.ContextCompat;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
@@ -164,7 +166,7 @@ public class MainActivity extends AppCompatActivity {
         String cleanUa = defaultUa
                 .replace("; wv", "")
                 .replaceAll("Version/\\d+\\.\\d+\\s*", "")
-                + " SunBhaiApp/1.0.8";
+                + " SunBhaiApp/1.0.9";
         settings.setUserAgentString(cleanUa);
 
         swipeRefresh.setColorSchemeColors(0xFFFF6A0D, 0xFF0C406B);
@@ -217,10 +219,10 @@ public class MainActivity extends AppCompatActivity {
                         String path = uri.getPath() != null ? uri.getPath().toLowerCase() : "";
                         String provider = uri.getQueryParameter("provider");
                         String appToken = uri.getQueryParameter("app_token");
-                        // Start Google/Facebook/LinkedIn OAuth in system browser so state stays valid & hand back via sunbhai://auth
+                        // Open Google/Facebook/LinkedIn OAuth in branded in-app Custom Tab overlay (stays inside SunBhai window!)
                         if (path.endsWith("/social-auth") && provider != null && !provider.isEmpty() && (appToken == null || appToken.isEmpty())) {
                             Uri oauthLaunch = Uri.parse("https://" + APP_HOST + "/social-auth?provider=" + Uri.encode(provider) + "&app=1");
-                            openExternal(oauthLaunch);
+                            openInAppAuthTab(oauthLaunch);
                             return true;
                         }
                         return false;
@@ -406,7 +408,7 @@ public class MainActivity extends AppCompatActivity {
         try {
             JSONObject obj = new JSONObject();
             obj.put("platform", "android_apk");
-            obj.put("version", "1.0.8");
+            obj.put("version", "1.0.9");
             obj.put("brand", Build.MANUFACTURER != null ? Build.MANUFACTURER : "");
             obj.put("model", Build.MODEL != null ? Build.MODEL : "");
             obj.put("os", "Android " + (Build.VERSION.RELEASE != null ? Build.VERSION.RELEASE : ""));
@@ -502,6 +504,25 @@ public class MainActivity extends AppCompatActivity {
         if (timeoutRunnable != null) {
             handler.removeCallbacks(timeoutRunnable);
             timeoutRunnable = null;
+        }
+    }
+
+    /** Open OAuth inside a branded in-app Custom Tab overlay (zero external browser switch feel!). */
+    private void openInAppAuthTab(Uri uri) {
+        try {
+            CustomTabColorSchemeParams colors = new CustomTabColorSchemeParams.Builder()
+                    .setToolbarColor(0xFF0C406B)
+                    .setSecondaryToolbarColor(0xFF0C406B)
+                    .build();
+            CustomTabsIntent customTabsIntent = new CustomTabsIntent.Builder()
+                    .setDefaultColorSchemeParams(colors)
+                    .setShowTitle(true)
+                    .setUrlBarHidingEnabled(true)
+                    .setShareState(CustomTabsIntent.SHARE_STATE_OFF)
+                    .build();
+            customTabsIntent.launchUrl(this, uri);
+        } catch (Exception e) {
+            openExternal(uri);
         }
     }
 
